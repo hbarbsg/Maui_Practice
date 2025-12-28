@@ -1,0 +1,184 @@
+<ContentPage
+    x:Class="MauiCalendar.Views.CalendarPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:converters="clr-namespace:MauiCalendar.Resources.Converters"
+    xmlns:model="clr-namespace:MauiCalendar.Models"
+    xmlns:viewmodel="clr-namespace:MauiCalendar.ViewModel"
+    x:Name="calendarPage"
+    Title="Calendar"
+    BackgroundColor="#e5deca">
+
+    <ContentPage.Resources>
+        <converters:DayColorConverter x:Key="ColorConverter" />
+        <converters:TodayColorConverter x:Key="TextColorConverter" />
+        <converters:MarkedColorConverter x:Key="MarkedColorConverter" />
+        <converters:BoolToBoldConverter x:Key="BoolToBold" />
+    </ContentPage.Resources>
+
+    <AbsoluteLayout>
+
+
+        <VerticalStackLayout
+            Padding="10"
+            AbsoluteLayout.LayoutBounds="0,0,1,1"
+            AbsoluteLayout.LayoutFlags="All"
+            Spacing="15">
+            <Grid>
+                <!--  Cabeçalho  -->
+                <Grid Margin="10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <Label
+                        Grid.Column="1"
+                        Margin="0,20,0,10"
+                        FontAttributes="Bold"
+                        FontFamily="ROCK"
+                        FontSize="24"
+                        HorizontalOptions="Center"
+                        Text="{Binding CurrentMonth.TitleUpper}"
+                        TextColor="#512BD4"
+                        VerticalOptions="Start" />
+                </Grid>
+
+                <!--  CarouselView para meses  -->
+                <CarouselView
+                    Margin="0,50,0,0"
+                    ItemsSource="{Binding Months}"
+                    Loop="False"
+                    Position="{Binding CurrentPosition, Mode=TwoWay}"
+                    Scrolled="OnCarouselScrolled"
+                    VerticalOptions="Fill">
+
+                    <CarouselView.ItemTemplate>
+                        <DataTemplate x:DataType="model:MonthModel">
+                            <Grid>
+                                <!--  Dias da semana  -->
+                                <Grid
+                                    Margin="5,40,0,10"
+                                    ColumnDefinitions="*,*,*,*,*,*,*"
+                                    ColumnSpacing="2">
+                                    <Label
+                                        Grid.Column="0"
+                                        FontFamily="RockwellBold"
+                                        HorizontalOptions="Center"
+                                        Text="Seg"
+                                        TextColor="#87B8C8" />
+                                    <Label
+                                        Grid.Column="1"
+                                        FontFamily="RockwellBold"
+                                        HorizontalOptions="Center"
+                                        Text="Ter"
+                                        TextColor="#87B8C8" />
+                                    <Label
+                                        Grid.Column="2"
+                                        FontFamily="RockwellBold"
+                                        HorizontalOptions="Center"
+                                        Text="Qua"
+                                        TextColor="#87B8C8" />
+                                    <Label
+                                        Grid.Column="3"
+                                        FontFamily="RockwellBold"
+                                        HorizontalOptions="Center"
+                                        Text="Qui"
+                                        TextColor="#87B8C8" />
+                                    <Label
+                                        Grid.Column="4"
+                                        FontFamily="RockwellBold"
+                                        HorizontalOptions="Center"
+                                        Text="Sex"
+                                        TextColor="#87B8C8" />
+                                    <Label
+                                        Grid.Column="5"
+                                        FontFamily="RockwellBold"
+                                        HorizontalOptions="Center"
+                                        Text="Sáb"
+                                        TextColor="#87B8C8" />
+                                    <Label
+                                        Grid.Column="6"
+                                        FontFamily="RockwellBold"
+                                        HorizontalOptions="Center"
+                                        Text="Dom"
+                                        TextColor="#87B8C8" />
+                                </Grid>
+
+                                <!--  Área dos dias  -->
+                                <CollectionView
+                                    Margin="0,70,0,0"
+                                    ItemsSource="{Binding Days}"
+                                    SelectionMode="None">
+
+                                    <CollectionView.ItemsLayout>
+                                        <GridItemsLayout
+                                            HorizontalItemSpacing="5"
+                                            Orientation="Vertical"
+                                            Span="7"
+                                            VerticalItemSpacing="15" />
+                                    </CollectionView.ItemsLayout>
+
+                                    <CollectionView.ItemTemplate>
+                                        <DataTemplate x:DataType="model:DayModel">
+                                            <Border
+                                                Padding="0"
+                                                BackgroundColor="Transparent"
+                                                HeightRequest="45"
+                                                Stroke="Transparent"
+                                                WidthRequest="45">
+
+                                                <!--
+                                                    Eu perdi 2.5h procurando o erro que era ter apagado "BindingContext." acidentalmente,
+                                                    e ter que ler toda a documentação pra realmente entender Binding e o pq ToggleDayMark estava apontando pra contetPage
+                                                -->
+                                                <Border.GestureRecognizers>
+                                                    <TapGestureRecognizer
+                                                        Command="{Binding Path=BindingContext.ToggleDayMarkCommand, Source={RelativeSource AncestorType={x:Type ContentPage}}}"
+                                                        CommandParameter="{Binding .}"
+                                                        NumberOfTapsRequired="1" />
+                                                </Border.GestureRecognizers>
+
+                                                <Grid>
+                                                    <BoxView
+                                                        Margin="1"
+                                                        BackgroundColor="{Binding IsCurrentMonth, Converter={StaticResource ColorConverter}}"
+                                                        CornerRadius="22.5"
+                                                        IsVisible="{Binding IsCurrentMonth}" />
+
+                                                    <BoxView
+                                                        Margin="1"
+                                                        BackgroundColor="{Binding IsMarked, Converter={StaticResource MarkedColorConverter}}"
+                                                        CornerRadius="22.5"
+                                                        IsVisible="{Binding IsMarked}" />
+
+                                                    <Label
+                                                        FontAttributes="{Binding IsToday, Converter={StaticResource BoolToBold}}"
+                                                        FontSize="14"
+                                                        HorizontalOptions="Center"
+                                                        Text="{Binding DayNumber}"
+                                                        TextColor="{Binding IsToday, Converter={StaticResource TextColorConverter}}"
+                                                        VerticalOptions="Center" />
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </CollectionView.ItemTemplate>
+                                </CollectionView>
+                            </Grid>
+                        </DataTemplate>
+                    </CarouselView.ItemTemplate>
+                </CarouselView>
+
+            </Grid>
+        </VerticalStackLayout>
+        <Image
+            AbsoluteLayout.LayoutBounds="0.5,0.95,1.6,240"
+            AbsoluteLayout.LayoutFlags="PositionProportional,WidthProportional"
+            Aspect="AspectFit"
+            Opacity="1.0"
+            Source="calendar2picker.svg" />
+
+    </AbsoluteLayout>
+</ContentPage>
+
